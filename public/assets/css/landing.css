@@ -1,0 +1,44 @@
+/* RapidPharma · Landing page — la mise en page est en styles en ligne (responsive par clamp(), grid auto-fit). */
+html{scroll-behavior:smooth}
+body{margin:0;background:#F6F9F8;color:#14292F;font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#0B7A68;text-decoration:none}
+a:hover{color:#0A4A40}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details[open] .faq-ic{transform:rotate(45deg)}
+.ms{text-transform:none;letter-spacing:normal;font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;display:inline-block;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+@keyframes rpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes rpPulse{0%{box-shadow:0 0 0 0 rgba(242,138,30,.45)}70%{box-shadow:0 0 0 14px rgba(242,138,30,0)}100%{box-shadow:0 0 0 0 rgba(242,138,30,0)}}
+*,*::before,*::after{box-sizing:border-box}
+img{max-width:100%}
+:focus-visible{outline:3px solid #F28A1E;outline-offset:2px;border-radius:8px}
+nav::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media (max-width:720px){section[id="pharmacies"] > div > div:first-child{position:static!important}}
+@media (display-mode:standalone){#rp-install,#rp-install-2{display:none!important}}
+
+a,button,summary,.rp-chip{transition:transform .18s ease,box-shadow .25s ease,background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+a:active,button:active,.rp-chip:active{transform:scale(.96)}
+a[style*="height:5"]:hover,button[style*="height:5"]:hover{transform:translateY(-2px)}
+main section li[style*="border-radius"],main section article,main section [style*="border-radius:28px;background:#F6F9F8"],main section [style*="border-radius:20px;background:rgba"],main section [style*="border-radius:18px;background:rgba"],#tarifs [style*="border-radius:24px;padding:28px"]{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,border-color .3s}
+main section li[style*="border-radius"]:hover,main section article:hover,main section [style*="border-radius:28px;background:#F6F9F8"]:hover,#tarifs [style*="border-radius:24px;padding:28px"]:hover{transform:translateY(-6px);box-shadow:0 28px 50px -30px rgba(10,74,64,.45)}
+main section [style*="border-radius:20px;background:rgba"]:hover,main section [style*="border-radius:18px;background:rgba"]:hover{transform:translateY(-4px);border-color:rgba(95,208,182,.5)!important}
+main section img[style*="border-radius:15%"]{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+main section article:hover img,main section [style*="border-radius:28px"]:hover img[style*="border-radius:15%"]{transform:translateY(-8px)}
+details[open]{background:#fff!important;border-color:#CFE0DB!important}
+details summary:hover{color:#0B7A68}
+input:focus,textarea:focus,select:focus{border-color:#0B7A68!important;box-shadow:0 0 0 4px rgba(11,122,104,.12)}
+input[type=radio]:checked+.rp-chip{background:#0A4A40!important;border-color:#0A4A40!important;color:#fff!important}
+input[type=radio]:checked+.rp-chip .ms{color:#F7B266!important}
+.rp-chip:hover{border-color:#0B7A68!important}
+
+@media (max-width:700px){#contact-form [style*="border-radius:28px 0 0 28px"]{border-radius:28px 28px 0 0!important}#contact-form form{border-radius:0 0 28px 28px!important}}
+
+/* Accessibilité, mobile et performances */
+body{overflow-x:clip}
+img{max-width:100%}
+:focus-visible{outline:3px solid #F28A1E;outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.rp-err{display:none;font:500 12.5px Poppins,sans-serif;color:#B42318;margin-top:2px}
+[aria-invalid="true"]{border-color:#B42318!important}
+.cf-turnstile{min-height:65px}

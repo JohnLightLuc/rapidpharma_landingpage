@@ -1,0 +1,1 @@
+Maquettes HTML autonomes (ouvrir dans un navigateur) : `Landing Page.html`, `Mentions legales.html`, `Page 404.html`.
