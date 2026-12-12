@@ -16,7 +16,9 @@ RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --pr
 
 COPY . .
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-RUN composer dump-autoload --no-dev --optimize \
+# storage est exclu de l'image (volume) : Laravel a besoin de ses dossiers dès la construction
+RUN mkdir -p storage/app/private storage/app/public storage/logs storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && composer dump-autoload --no-dev --optimize \
     && ln -sfn /app/storage/app/public public/storage \
     && chown -R www-data:www-data bootstrap/cache
 
