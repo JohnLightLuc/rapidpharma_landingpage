@@ -1,5 +1,5 @@
 // RapidPharma · service worker (hors ligne)
-const VERSION = 'rp-landing-v4';
+const VERSION = 'rp-landing-v5';
 const PRECACHE = ['/', '/offline', '/manifest.webmanifest', '/assets/css/landing.css', '/assets/js/landing.js', '/assets/js/site.js', '/favicon-32x32.png', '/mentions-legales',
   '/assets/img/logo-horizontal.png', '/assets/img/symbole.png', '/assets/icons/icon-192.png'];
 
@@ -24,6 +24,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   const own = u.origin === self.location.origin;
+  if (own && u.pathname.startsWith('/a-proximite/')) return; // résultats en direct, jamais en cache
   if (!own && u.hostname !== 'fonts.googleapis.com' && u.hostname !== 'fonts.gstatic.com') return; // mesure d'audience, anti-robot : jamais en cache
 
   // Pages : réseau d'abord, puis cache (sans tenir compte de ?source=pwa…), puis page hors ligne

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactRequest;
+use App\Services\PublicApi;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
-    public function store(ContactRequest $request)
+    public function store(ContactRequest $request, PublicApi $api)
     {
         // Anti-spam 1 : pot de miel rempli → on répond « OK » sans rien envoyer.
         if ($request->filled('website')) {
@@ -47,15 +48,20 @@ class ContactController extends Controller
 
         $data = $request->safe()->only(['nom', 'contact', 'profil', 'message']);
 
+        // Deux voies : le back office (« Messages du site ») et l'e-mail de l'équipe. Une seule suffit au visiteur.
+        $ref = $api->contact($data['nom'], $data['contact'], isset($data['profil']) ? strtolower($data['profil']) : null, $data['message']);
+
         try {
             Mail::raw(
-                "Nom : {$data['nom']}\nContact : {$data['contact']}\nProfil : ".($data['profil'] ?? '-')."\n\n{$data['message']}",
-                fn ($m) => $m->to(config('rapidpharma.contact_email'))->subject('[RapidPharma] Contact · '.($data['profil'] ?? 'Site'))
+                ($ref ? "Référence : {$ref} (back office, Messages du site)\n" : '')."Nom : {$data['nom']}\nContact : {$data['contact']}\nProfil : ".($data['profil'] ?? '-')."\n\n{$data['message']}",
+                fn ($m) => $m->to(config('rapidpharma.contact_email'))->subject('[RapidPharma] Contact · '.($data['profil'] ?? 'Site').($ref ? " · {$ref}" : ''))
             );
         } catch (\Throwable $e) {
-            Log::error('Envoi du message de contact impossible', ['error' => $e->getMessage()]);
+            Log::error('Envoi du message de contact impossible', ['error' => $e->getMessage(), 'ref' => $ref]);
 
-            return $this->echec('envoi', "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes ou écrivez à ".config('rapidpharma.contact_email').'.');
+            if (! $ref) {
+                return $this->echec('envoi', "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes ou écrivez à ".config('rapidpharma.contact_email').'.');
+            }
         }
 
         return $this->ok();

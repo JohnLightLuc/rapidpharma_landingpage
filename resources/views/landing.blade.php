@@ -56,6 +56,7 @@
       <a href="#concept" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">Le concept</a>
       <a href="#fonctionnement" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">Comment ça marche</a>
       <a href="#services" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">Services</a>
+      <a href="#proximite" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">De garde</a>
       <a href="#pharmacies" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">Pharmacies</a>
       <a href="#tarifs" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">Tarifs</a>
       <a href="#faq" style="padding:8px 12px;border-radius:10px;font:500 14px Poppins;color:#14292F;white-space:nowrap" data-hover="background:#E8F1EE">FAQ</a>
@@ -67,6 +68,12 @@
   </div>
 </header>
 
+@php
+    $f = fn (int $amount) => number_format($amount, 0, ',', ' ').' F';
+    $reservation = $pricing['reservation'];
+    $plans = collect($pricing['plans']);
+    $monthly = $plans->firstWhere('months', 1) ?? $plans->sortBy('price')->first();
+@endphp
 <main id="top" style="flex:1">
 
 <section style="max-width:1200px;margin:0 auto;padding:clamp(40px,7vw,96px) clamp(16px,4vw,32px) clamp(48px,7vw,88px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(32px,5vw,64px);align-items:center">
@@ -221,6 +228,30 @@
   </div>
 </section>
 
+<section data-reveal="" id="proximite" style="background:#fff;border-top:1px solid #E4EAE8;border-bottom:1px solid #E4EAE8">
+  <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,104px) clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:clamp(24px,3vw,36px)">
+    <div style="max-width:720px;display:flex;flex-direction:column;gap:12px">
+      <span style="font:600 13px Poppins;letter-spacing:1.6px;color:#0B7A68;text-transform:uppercase">Près de chez vous</span>
+      <h2 style="margin:0;font:600 clamp(28px,3.8vw,44px)/1.15 Poppins;letter-spacing:-.6px;color:#0A4A40;text-wrap:balance">Pharmacies de garde et box de collecte, sans compte.</h2>
+      <p style="margin:0;font:400 16px/1.65 Poppins;color:#3E5257">Les pharmacies de garde en ce moment, d'après le planning publié, et les box où déposer vos médicaments périmés.</p>
+    </div>
+    <form id="rp-near" action="#proximite" style="display:flex;flex-direction:column;gap:14px">
+      <div role="tablist" aria-label="Que cherchez-vous ?" style="display:flex;gap:6px;padding:4px;border-radius:14px;background:#F0F5F3;align-self:flex-start">
+        <button type="button" role="tab" aria-selected="true" data-kind="garde" style="height:40px;padding:0 16px;border:0;border-radius:11px;font:600 14px Poppins;cursor:pointer;display:flex;align-items:center;gap:6px"><span class="ms" style="font-size:19px">local_pharmacy</span>De garde</button>
+        <button type="button" role="tab" aria-selected="false" data-kind="box" style="height:40px;padding:0 16px;border:0;border-radius:11px;font:600 14px Poppins;cursor:pointer;display:flex;align-items:center;gap:6px"><span class="ms" style="font-size:19px">recycling</span>Box de collecte</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" id="rp-near-locate" style="height:50px;padding:0 18px;border-radius:14px;border:0;background:#0A4A40;color:#fff;font:600 14.5px Poppins;cursor:pointer;display:flex;align-items:center;gap:8px" data-hover="background:#0B7A68"><span class="ms" style="font-size:20px">near_me</span>Autour de moi</button>
+        <label for="rp-near-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Commune ou quartier</label>
+        <input id="rp-near-q" name="q" type="search" maxlength="80" placeholder="ou une commune, un quartier : Cocody, Riviera…" autocomplete="address-level2" style="flex:1 1 260px;height:50px;padding:0 16px;border-radius:14px;border:1.5px solid #D5DCDA;font:400 15px Poppins;color:#14292F;background:#fff">
+        <button type="submit" style="height:50px;padding:0 18px;border-radius:14px;border:1.5px solid #CFE0DB;background:#fff;color:#0A4A40;font:600 14.5px Poppins;cursor:pointer;display:flex;align-items:center;gap:8px" data-hover="border-color:#0B7A68"><span class="ms" style="font-size:20px">travel_explore</span>Chercher</button>
+      </div>
+    </form>
+    <p id="rp-near-status" role="status" aria-live="polite" style="margin:0;font:500 14px/1.5 Poppins;color:#3E5257">Choisissez « Autour de moi » ou indiquez une commune.</p>
+    <ul id="rp-near-list" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px"></ul>
+  </div>
+</section>
+
 <section data-reveal="" id="pharmacies" style="background:#0F1B1E;color:#fff;overflow:hidden">
   <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,8vw,104px) clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:clamp(32px,5vw,56px)">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,4vw,48px);align-items:end">
@@ -231,7 +262,7 @@
       <div style="display:flex;flex-direction:column;gap:18px">
         <p style="margin:0;font:400 16px/1.65 Poppins;color:#B9CCC8;text-wrap:pretty">Ordonnance non servie en totalité ? Remettez un code de recherche en un geste. Recevez aussi les demandes des patients de votre zone et répondez en quelques secondes. Un seul compte, sur mobile et sur le web, synchronisés en temps réel.</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <a id="rp-inscrire" href="#contact-form" style="height:52px;padding:0 20px;border-radius:16px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font:600 15px Poppins;display:flex;align-items:center;gap:8px" data-hover="background:rgba(255,255,255,.16);border-color:#fff;color:#fff"><span class="ms" style="font-size:20px">add_business</span>Inscrire mon officine</a>
+          <a href="{{ rtrim(config('rapidpharma.urls.web_app'), '/') }}/inscription" style="height:52px;padding:0 20px;border-radius:16px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font:600 15px Poppins;display:flex;align-items:center;gap:8px" data-hover="background:rgba(255,255,255,.16);border-color:#fff;color:#fff"><span class="ms" style="font-size:20px">add_business</span>Inscrire ma pharmacie</a>
           <a href="{{ config('rapidpharma.urls.web_app') }}" style="height:52px;padding:0 12px;border-radius:16px;color:#fff;font:600 15px Poppins;display:flex;align-items:center;gap:8px" data-hover="border-color:#fff;color:#fff"><span class="ms" style="font-size:20px">computer</span>Espace Pharmacie web</a>
         </div>
       </div>
@@ -247,7 +278,7 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px">
       <div style="display:flex;gap:14px;padding:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)"><span class="ms" style="font-size:26px;color:#5FD0B6;flex-shrink:0">pin</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font:600 15.5px Poppins">Codes de recherche</span><span style="font:400 13.5px/1.55 Poppins;color:#B9CCC8">Au comptoir avec QR code, ou envoyé par notification grâce au téléphone ou à l'ID du patient.</span></span></div>
       <div style="display:flex;gap:14px;padding:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)"><span class="ms" style="font-size:26px;color:#5FD0B6;flex-shrink:0">inbox</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font:600 15.5px Poppins">Requêtes de la zone</span><span style="font:400 13.5px/1.55 Poppins;color:#B9CCC8">Ordonnance zoomable, réponse ligne par ligne, compte à rebours de clôture.</span></span></div>
-      <div style="display:flex;gap:14px;padding:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)"><span class="ms" style="font-size:26px;color:#5FD0B6;flex-shrink:0">inventory</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font:600 15.5px Poppins">Mises de côté</span><span style="font:400 13.5px/1.55 Poppins;color:#B9CCC8">Compte à rebours de retrait et validation par code. Vous percevez 30 % de chaque frais de réservation.</span></span></div>
+      <div style="display:flex;gap:14px;padding:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)"><span class="ms" style="font-size:26px;color:#5FD0B6;flex-shrink:0">inventory</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font:600 15.5px Poppins">Mises de côté</span><span style="font:400 13.5px/1.55 Poppins;color:#B9CCC8">Compte à rebours de retrait et validation par code. @if ($reservation['enabled'])Vous percevez {{ $reservation['pharmacy_share'] }} % de chaque frais de réservation.@endif</span></span></div>
       <div style="display:flex;gap:14px;padding:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)"><span class="ms" style="font-size:26px;color:#5FD0B6;flex-shrink:0">group</span><span style="display:flex;flex-direction:column;gap:4px"><span style="font:600 15.5px Poppins">Équipe et droits</span><span style="font:400 13.5px/1.55 Poppins;color:#B9CCC8">Chaque assistant a son accès et ses droits, avec journal d'activité.</span></span></div>
     </div>
     <div style="border-radius:clamp(20px,2.4vw,28px);background:#14262A;border:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(20px,3vw,32px)">
@@ -270,22 +301,28 @@
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px">
     <div style="background:#fff;border:1px solid #E4EAE8;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
       <span style="font:600 15px Poppins;color:#3E5257">Recherche</span>
-      <span style="font:700 40px Poppins;color:#0A4A40;letter-spacing:-1px">100 F</span>
+      <span style="font:700 40px Poppins;color:#0A4A40;letter-spacing:-1px">{{ $f($pricing['search_price']) }}</span>
       <span style="font:400 14.5px/1.6 Poppins;color:#3E5257">Par demande, débitée de votre porte-monnaie. Recréditée si aucune pharmacie ne répond.</span>
     </div>
+    @if ($reservation['enabled'])
     <div style="background:#fff;border:1px solid #E4EAE8;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
       <span style="font:600 15px Poppins;color:#3E5257">Frais de réservation</span>
-      <span style="font:700 40px Poppins;color:#0A4A40;letter-spacing:-1px">100 F</span>
-      <span style="font:400 14.5px/1.6 Poppins;color:#3E5257">Frais de service fixe pour la mise de côté. Ce n'est pas un acompte : il n'est ni déduit du total, ni remboursable.</span>
+      <span style="font:700 40px Poppins;color:#0A4A40;letter-spacing:-1px">{{ $f($reservation['fee']) }}</span>
+      <span style="font:400 14.5px/1.6 Poppins;color:#3E5257">Frais de service fixe pour la mise de côté. Ce n'est pas un acompte : il n'est ni déduit du total, ni remboursable. Produits gardés {{ $reservation['hold_hours'] }} h.</span>
     </div>
+    @endif
     <div style="background:#0A4A40;color:#fff;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span style="font:600 15px Poppins;color:#C6E2DA">Abonnement</span><span style="padding:4px 10px;border-radius:12px;background:#F28A1E;color:#14292F;font:600 11.5px Poppins">Recherches illimitées</span></div>
-      <span style="font:700 40px Poppins;letter-spacing:-1px">dès 500 F<span style="font:500 15px Poppins;color:#C6E2DA"> / mois</span></span>
+      <span style="font:700 40px Poppins;letter-spacing:-1px">dès {{ $f($monthly['price']) }}<span style="font:500 15px Poppins;color:#C6E2DA"> / {{ $monthly['months'] === 1 ? 'mois' : $monthly['months'].' mois' }}</span></span>
       <div style="display:flex;flex-direction:column;gap:6px;font:400 14px/1.5 Poppins;color:#E3F2EE">
-        <span style="display:flex;justify-content:space-between;gap:12px"><span>Mensuel</span><span style="font-weight:600">500 F</span></span>
-        <span style="display:flex;justify-content:space-between;gap:12px"><span>Trimestriel</span><span style="font-weight:600">1 250 F</span></span>
-        <span style="display:flex;justify-content:space-between;gap:12px"><span>Annuel</span><span style="font-weight:600">4 000 F</span></span>
+        @foreach ($plans as $plan)
+        <span style="display:flex;justify-content:space-between;gap:12px"><span>{{ $plan['label'] }}</span><span style="font-weight:600">{{ $f($plan['price']) }}</span></span>
+        @endforeach
       </div>
+      @php($extras = array_values(array_diff($plans->last()['services'] ?? [], $monthly['services'] ?? [])))
+      @if ($extras)
+      <span style="font:400 13px/1.5 Poppins;color:#C6E2DA">{{ $plans->last()['label'] }} : en plus, {{ mb_strtolower(implode(', ', $extras)) }}.</span>
+      @endif
       <span style="font:400 13px/1.5 Poppins;color:#C6E2DA">Payable par mobile money ou porte-monnaie RapidPharma.</span>
     </div>
   </div>
@@ -296,7 +333,7 @@
     <h2 style="margin:0;font:600 clamp(28px,3.8vw,44px)/1.15 Poppins;letter-spacing:-.6px;color:#0A4A40">Questions fréquentes</h2>
     <div style="display:flex;flex-direction:column;gap:10px">
       <details style="border:1px solid #E4EAE8;border-radius:18px;background:#F6F9F8;padding:0 20px"><summary style="cursor:pointer;padding:18px 0;display:flex;align-items:center;gap:12px;font:600 16px Poppins;color:#14292F"><span style="flex:1">Comment obtenir un code de recherche ?</span><span class="ms faq-ic" style="font-size:22px;color:#0B7A68;transition:transform .2s">add</span></summary><p style="margin:0 0 18px;font:400 15px/1.65 Poppins;color:#3E5257">Demandez-le au comptoir de la pharmacie partenaire qui ne dispose pas du produit. Il est valable 24 h et ne sert qu'une seule fois. Elle peut aussi l'envoyer directement dans votre application : donnez simplement votre numéro ou votre ID RapidPharma.</p></details>
-      <details style="border:1px solid #E4EAE8;border-radius:18px;background:#F6F9F8;padding:0 20px"><summary style="cursor:pointer;padding:18px 0;display:flex;align-items:center;gap:12px;font:600 16px Poppins;color:#14292F"><span style="flex:1">Et si aucune pharmacie ne répond ?</span><span class="ms faq-ic" style="font-size:22px;color:#0B7A68;transition:transform .2s">add</span></summary><p style="margin:0 0 18px;font:400 15px/1.65 Poppins;color:#3E5257">Les 100 F de la recherche sont recrédités sur votre porte-monnaie. Relancez avec un rayon plus large ou une autre adresse.</p></details>
+      <details style="border:1px solid #E4EAE8;border-radius:18px;background:#F6F9F8;padding:0 20px"><summary style="cursor:pointer;padding:18px 0;display:flex;align-items:center;gap:12px;font:600 16px Poppins;color:#14292F"><span style="flex:1">Et si aucune pharmacie ne répond ?</span><span class="ms faq-ic" style="font-size:22px;color:#0B7A68;transition:transform .2s">add</span></summary><p style="margin:0 0 18px;font:400 15px/1.65 Poppins;color:#3E5257">Les {{ $f($pricing['search_price']) }} de la recherche sont recrédités sur votre porte-monnaie. Relancez avec un rayon plus large ou une autre adresse.</p></details>
       <details style="border:1px solid #E4EAE8;border-radius:18px;background:#F6F9F8;padding:0 20px"><summary style="cursor:pointer;padding:18px 0;display:flex;align-items:center;gap:12px;font:600 16px Poppins;color:#14292F"><span style="flex:1">Puis-je réserver dans plusieurs pharmacies ?</span><span class="ms faq-ic" style="font-size:22px;color:#0B7A68;transition:transform .2s">add</span></summary><p style="margin:0 0 18px;font:400 15px/1.65 Poppins;color:#3E5257">Non : une seule offre par recherche. Dès que vous réservez, les autres réponses restent consultables mais ne sont plus réservables. Les officines ne mettent ainsi de côté que des produits réellement attendus.</p></details>
       <details style="border:1px solid #E4EAE8;border-radius:18px;background:#F6F9F8;padding:0 20px"><summary style="cursor:pointer;padding:18px 0;display:flex;align-items:center;gap:12px;font:600 16px Poppins;color:#14292F"><span style="flex:1">Mon assurance est-elle prise en compte ?</span><span class="ms faq-ic" style="font-size:22px;color:#0B7A68;transition:transform .2s">add</span></summary><p style="margin:0 0 18px;font:400 15px/1.65 Poppins;color:#3E5257">Indiquez vos assurances, mutuelles ou bons dans l'application. Chaque réponse précise si l'officine les accepte. Absente de la liste ? Ajoutez-la : elle rejoint le référentiel commun.</p></details>
       <details style="border:1px solid #E4EAE8;border-radius:18px;background:#F6F9F8;padding:0 20px"><summary style="cursor:pointer;padding:18px 0;display:flex;align-items:center;gap:12px;font:600 16px Poppins;color:#14292F"><span style="flex:1">Comment ma pharmacie peut-elle rejoindre RapidPharma ?</span><span class="ms faq-ic" style="font-size:22px;color:#0B7A68;transition:transform .2s">add</span></summary><p style="margin:0 0 18px;font:400 15px/1.65 Poppins;color:#3E5257">Inscrivez l'officine depuis l'application RapidPharma Pharmacie ou l'espace web : informations de l'officine, du titulaire et documents justificatifs. Le dossier est vérifié sous 48 h ouvrées.</p></details>

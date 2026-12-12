@@ -22,7 +22,7 @@ Externes : SMTP · GA4 (après consentement) · Turnstile (option) · Google Fon
 ## Flux Contact
 1. Ouverture : bouton flottant « Contact », « Inscrire mon officine » ou pied de page.
 2. Validation dans le navigateur, puis côté serveur.
-3. Contrôles anti-spam, envoi à `CONTACT_EMAIL`, confirmation (ou erreurs avec saisie conservée).
+3. Contrôles anti-spam, puis deux envois : l'API (`POST public/contact`, clé `LANDING_API_KEY`), qui range le message dans « Messages du site » du back office, et l'e-mail à `CONTACT_EMAIL`, avec la référence du message. Un seul envoi réussi suffit pour confirmer au visiteur ; sinon, erreur avec saisie conservée.
 
 ## Flux Consentement
 Première visite → bandeau → Accepter (GA4) / Refuser → mémorisé 6 mois → « Cookies » pour rouvrir.
@@ -33,5 +33,6 @@ Manifeste, icônes 192/512/maskable ; service worker : réseau d'abord pour les 
 ## Configuration (.env)
 | Clé | Nature |
 |---|---|
-| `MAIL_*`, `TURNSTILE_SECRET_KEY` | Secret |
+| `MAIL_*`, `TURNSTILE_SECRET_KEY`, `LANDING_API_KEY` | Secret |
+| `API_URL`, `API_TIMEOUT` | Public |
 | `TURNSTILE_SITE_KEY`, `GA4_MEASUREMENT_ID`, URL des stores | Public |

@@ -49,6 +49,36 @@ class ContactTest extends TestCase
         $this->assertStringContainsString('Je souhaite inscrire mon officine.', $mail->getTextBody());
     }
 
+    public function test_le_message_arrive_aussi_dans_le_back_office(): void
+    {
+        config(['rapidpharma.api.key' => 'cle-landing']);
+        Http::fake(['https://api.test/api/v1/public/contact' => Http::response(['data' => ['ref' => 'CT-2612-04821']], 201)]);
+
+        $this->envoyer()->assertRedirect('/')->assertSessionHas('contact_ok');
+
+        Http::assertSent(fn ($request) => $request->hasHeader('X-Landing-Key', 'cle-landing')
+            && $request->data() === ['name' => 'Awa', 'contact' => '0700000000', 'profile' => 'pharmacie', 'message' => 'Je souhaite inscrire mon officine.']);
+        $mail = Mail::mailer('array')->getSymfonyTransport()->messages()->first()->getOriginalMessage();
+        $this->assertStringContainsString('CT-2612-04821', $mail->getSubject());
+    }
+
+    public function test_si_l_e_mail_echoue_le_back_office_suffit(): void
+    {
+        config(['rapidpharma.api.key' => 'cle-landing', 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        Http::fake(['https://api.test/api/v1/public/contact' => Http::response(['data' => ['ref' => 'CT-2612-04821']], 201)]);
+
+        $this->envoyer()->assertRedirect('/')->assertSessionHas('contact_ok');
+    }
+
+    public function test_si_le_back_office_echoue_l_e_mail_suffit(): void
+    {
+        config(['rapidpharma.api.key' => 'cle-landing']);
+        Http::fake(['https://api.test/api/v1/public/contact' => Http::response(['error' => 'landing_key'], 403)]);
+
+        $this->envoyer()->assertRedirect('/')->assertSessionHas('contact_ok');
+        $this->assertSame(1, $this->messagesEnvoyes());
+    }
+
     public function test_une_panne_smtp_est_signalee_au_visiteur(): void
     {
         config([
